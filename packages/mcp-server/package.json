@@ -1,0 +1,19 @@
+{
+  "name": "@maxirez/maxirate-mcp",
+  "version": "1.1.0",
+  "description": "Zero-dependency stdio MCP server exposing the MaxiRate Hospitality Data API v1.1 to AI agents",
+  "type": "module",
+  "bin": {
+    "maxirate-mcp": "./bin/maxirate-mcp.mjs"
+  },
+  "files": ["bin", "src"],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node bin/maxirate-mcp.mjs",
+    "test": "node --test test/server.test.mjs"
+  },
+  "keywords": ["maxirate", "mcp", "model-context-protocol", "travel-ai", "hotel-rates"],
+  "license": "MIT"
+}

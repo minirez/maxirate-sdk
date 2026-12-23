@@ -1,0 +1,28 @@
+{
+  "title": "MaxiRate Data API Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "apiKey": {
+      "title": "MaxiRate API Key",
+      "type": "string",
+      "description": "Your mr_live_... API key from https://maxirez.com/en/maxirate-api#sandbox",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "mode": {
+      "title": "Query Mode",
+      "type": "string",
+      "enum": ["property_search", "live_rates", "destination_index"],
+      "default": "destination_index"
+    },
+    "query": {
+      "title": "Search / Request Payload",
+      "type": "object",
+      "description": "Parameters passed directly to the selected MaxiRate API endpoint.",
+      "editor": "json",
+      "default": { "areaSlug": "antalya-belek", "nights": 7 }
+    }
+  },
+  "required": ["apiKey", "mode"]
+}

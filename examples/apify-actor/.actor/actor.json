@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "name": "maxirate-hospitality-data-api",
+  "title": "MaxiRate Hospitality Data API Proxy",
+  "description": "Thin proxy Actor calling the MaxiRate Hospitality Data API v1.1 for normalized hotel rates, parity, and destination benchmarks.",
+  "version": "1.1",
+  "buildTag": "latest",
+  "environmentVariables": {},
+  "input": "./input_schema.json"
+}
