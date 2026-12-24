@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import readline from 'node:readline'
-import { MaxiRateClient } from '../../sdk-ts/src/client.mjs'
+import { MaxiRateClient } from '@maxirez/maxirate-sdk'
 import { handleMcpMessage } from '../src/server.mjs'
 
 const apiKey = String(process.env.MAXIRATE_API_KEY || '').trim()

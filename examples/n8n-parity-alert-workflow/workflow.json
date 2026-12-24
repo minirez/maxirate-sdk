@@ -1,0 +1,133 @@
+{
+  "name": "MaxiRate Daily Hotel & Package Parity Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily 08:00 Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.maxirez.com/api/v1/maxirate/rates/live",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.MAXIRATE_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"propertyId\":\"6748f2a9c1b0e4d1a2b3c4d5\",\"checkIn\":\"2027-07-15\",\"nights\":7,\"adults\":2,\"posCountry\":\"de\",\"deviceType\":\"desktop\",\"allowLive\":true}",
+        "options": {}
+      },
+      "id": "maxirate-live-rates",
+      "name": "Fetch MaxiRate Live Parity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "spread-check",
+              "leftValue": "={{ Number($json.data?.summary?.hotel?.spreadPct || 0) }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "parity-threshold",
+      "name": "Parity Spread > 5%?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `MaxiRate Parity Alert: ${$json.data?.property?.name || 'Property'} spread=${$json.data?.summary?.hotel?.spreadPct ?? 0}% (POS: ${$json.data?.stay?.posCountry || 'de'})` }) }}",
+        "options": {}
+      },
+      "id": "send-alert",
+      "name": "Send Slack / Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 220]
+    }
+  ],
+  "connections": {
+    "Daily 08:00 Check": {
+      "main": [
+        [
+          {
+            "node": "Fetch MaxiRate Live Parity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch MaxiRate Live Parity": {
+      "main": [
+        [
+          {
+            "node": "Parity Spread > 5%?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parity Spread > 5%?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack / Webhook Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

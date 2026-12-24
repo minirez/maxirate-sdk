@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Link workspace packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run unit tests
+        run: npm test
+      - name: Smoke-test MCP stdio bin
+        env:
+          MAXIRATE_API_KEY: mr_live_ci_smoke
+        run: |
+          out=$(printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' | node packages/mcp-server/bin/maxirate-mcp.mjs)
+          echo "$out" | node -e "const t = require('fs').readFileSync(0,'utf8'); if (!t.includes('maxirate_live_rates')) process.exit(1);"
+      - name: Verify npm tarballs
+        run: npm run pack:check
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run Python SDK tests
+        run: python -m unittest discover -s packages/sdk-python/tests -v
+      - name: Compile LangChain example
+        run: python -m py_compile examples/langchain-travel-agent/agent.py
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build packages/sdk-python

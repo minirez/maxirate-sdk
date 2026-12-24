@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "maxirate": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@maxirez/maxirate-mcp"
+      ],
+      "env": {
+        "MAXIRATE_API_KEY": "mr_live_your_key_here"
+      }
+    }
+  }
+}
