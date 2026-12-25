@@ -46,6 +46,7 @@ https://api.maxirez.com/api/v1/maxirate/*
 - Data API, MCP & Free Sandbox (500 calls/mo, no CC): https://maxirate.io/api/
 - German (DACH · 32 channels): https://maxirate.io/de/api/
 - Live Destination Benchmarks: https://maxirate.io/benchmarks/
+- Glama MCP Directory: https://glama.ai/mcp/servers/minirez/maxirate-sdk
 - Interactive API Docs (Scalar): https://api.maxirez.com/api/v1/maxirate/docs
 - OpenAPI 3.1 JSON: https://api.maxirez.com/api/v1/maxirate/openapi.json
 - Postman Collection v2.1: https://api.maxirez.com/api/v1/maxirate/postman.json
@@ -64,6 +65,8 @@ https://api.maxirez.com/api/v1/maxirate/*
 | `scripts/generate-benchmark-report.mjs` | Monthly anonymized Destination Rate & Parity Benchmark generator |
 
 ## 3-Minute MCP Setup (Claude Desktop / Cursor)
+
+[![MaxiRate Hospitality Data MCP](https://glama.ai/mcp/servers/minirez/maxirate-sdk/badges/card.svg)](https://glama.ai/mcp/servers/minirez/maxirate-sdk)
 
 ```json
 {

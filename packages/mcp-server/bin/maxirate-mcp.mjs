@@ -4,15 +4,12 @@ import { MaxiRateClient } from '@maxirez/maxirate-sdk'
 import { handleMcpMessage } from '../src/server.mjs'
 
 const apiKey = String(process.env.MAXIRATE_API_KEY || '').trim()
-if (!apiKey) {
-  process.stderr.write('ERROR: MAXIRATE_API_KEY environment variable is required.\n')
-  process.exit(1)
-}
-
-const client = new MaxiRateClient({
-  apiKey,
-  baseUrl: process.env.MAXIRATE_BASE_URL || 'https://api.maxirez.com'
-})
+const client = apiKey
+  ? new MaxiRateClient({
+      apiKey,
+      baseUrl: process.env.MAXIRATE_BASE_URL || 'https://api.maxirez.com'
+    })
+  : null
 
 const rl = readline.createInterface({
   input: process.stdin,
