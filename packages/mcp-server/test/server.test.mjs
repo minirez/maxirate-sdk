@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import path from 'node:path'
+import readline from 'node:readline'
 import { describe, it } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { MAXIRATE_MCP_TOOLS, handleMcpMessage } from '../src/server.mjs'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const BIN_PATH = path.resolve(__dirname, '../bin/maxirate-mcp.mjs')
 
 describe('@maxirez/maxirate-mcp stdio server', () => {
   const mockClient = {
@@ -62,5 +69,99 @@ describe('@maxirez/maxirate-mcp stdio server', () => {
       mockClient
     )
     assert.equal(unknown.error.code, -32602)
+  })
+
+  it('supports keyless introspection when client is null', async () => {
+    const initRes = await handleMcpMessage({ jsonrpc: '2.0', id: 20, method: 'initialize' }, null)
+    assert.equal(initRes.result.serverInfo.name, '@maxirez/maxirate-mcp')
+
+    const listRes = await handleMcpMessage({ jsonrpc: '2.0', id: 21, method: 'tools/list' }, null)
+    assert.equal(listRes.result.tools.length, 5)
+
+    const unknown = await handleMcpMessage(
+      {
+        jsonrpc: '2.0',
+        id: 22,
+        method: 'tools/call',
+        params: { name: 'nonexistent_tool', arguments: {} }
+      },
+      null
+    )
+    assert.equal(unknown.error.code, -32602)
+
+    const callRes = await handleMcpMessage(
+      {
+        jsonrpc: '2.0',
+        id: 23,
+        method: 'tools/call',
+        params: { name: 'maxirate_quota', arguments: {} }
+      },
+      null
+    )
+    assert.equal(callRes.result.isError, true)
+    assert.match(callRes.result.content[0].text, /MAXIRATE_API_KEY/)
+  })
+
+  it('starts stdio binary cleanly without MAXIRATE_API_KEY and answers initialize + tools/list', async () => {
+    const env = { ...process.env }
+    delete env.MAXIRATE_API_KEY
+    const child = spawn(process.execPath, [BIN_PATH], {
+      env,
+      stdio: ['pipe', 'pipe', 'pipe']
+    })
+
+    const rl = readline.createInterface({ input: child.stdout, crlfDelay: Infinity })
+    const responses = []
+    let stderrOutput = ''
+    child.stderr.on('data', chunk => {
+      stderrOutput += chunk.toString()
+    })
+
+    let timer
+    const done = new Promise((resolve, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`Timed out waiting for stdio MCP responses (stderr: ${stderrOutput})`)),
+        5000
+      )
+      rl.on('line', line => {
+        try {
+          responses.push(JSON.parse(line))
+        } catch (err) {
+          clearTimeout(timer)
+          reject(err)
+          return
+        }
+        if (responses.length >= 2) {
+          clearTimeout(timer)
+          resolve()
+        }
+      })
+      child.on('error', err => {
+        clearTimeout(timer)
+        reject(err)
+      })
+      child.on('exit', code => {
+        if (responses.length < 2) {
+          clearTimeout(timer)
+          reject(new Error(`stdio MCP exited early with code ${code} (stderr: ${stderrOutput})`))
+        }
+      })
+    })
+
+    try {
+      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })}\n`)
+      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' })}\n`)
+      await done
+    } finally {
+      clearTimeout(timer)
+      rl.close()
+      child.stdin.end()
+      if (child.exitCode === null) child.kill()
+    }
+
+    assert.equal(responses[0].id, 1)
+    assert.equal(responses[0].result.serverInfo.name, '@maxirez/maxirate-mcp')
+    assert.equal(responses[1].id, 2)
+    assert.equal(responses[1].result.tools.length, 5)
   })
 })

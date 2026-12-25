@@ -128,6 +128,21 @@ export async function handleMcpMessage(msg, client) {
   if (method === 'tools/call') {
     const toolName = String(params?.name || '')
     const args = params?.arguments && typeof params.arguments === 'object' ? params.arguments : {}
+    const isKnownTool = MAXIRATE_MCP_TOOLS.some(t => t.name === toolName)
+    if (!isKnownTool) {
+      return jsonRpcErr(id, -32602, `Unknown tool: ${toolName}`)
+    }
+    if (!client) {
+      return jsonRpcOk(id, {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: 'MAXIRATE_API_KEY environment variable is required to call MaxiRate tools. Get a free Sandbox key at https://maxirate.io/api/.'
+          }
+        ]
+      })
+    }
 
     try {
       let data
