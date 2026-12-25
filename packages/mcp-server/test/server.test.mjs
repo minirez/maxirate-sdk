@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { MAXIRATE_MCP_TOOLS, handleMcpMessage } from '../src/server.mjs'
+import { MAXIRATE_MCP_TOOLS, MCP_SERVER_INFO, handleMcpMessage } from '../src/server.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const BIN_PATH = path.resolve(__dirname, '../bin/maxirate-mcp.mjs')
@@ -163,5 +164,21 @@ describe('@maxirez/maxirate-mcp stdio server', () => {
     assert.equal(responses[0].result.serverInfo.name, '@maxirez/maxirate-mcp')
     assert.equal(responses[1].id, 2)
     assert.equal(responses[1].result.tools.length, 5)
+  })
+
+  it('keeps server.json aligned with package.json and runtime serverInfo', () => {
+    const pkgPath = path.resolve(__dirname, '../package.json')
+    const serverJsonPath = path.resolve(__dirname, '../../../server.json')
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'))
+    const serverJson = JSON.parse(fs.readFileSync(serverJsonPath, 'utf8'))
+
+    assert.equal(serverJson.name, pkg.mcpName)
+    assert.equal(serverJson.version, pkg.version)
+    assert.equal(MCP_SERVER_INFO.version, pkg.version)
+    assert.equal(serverJson.packages[0].identifier, pkg.name)
+    assert.equal(serverJson.packages[0].version, pkg.version)
+    assert.equal(serverJson.packages[0].transport.type, 'stdio')
+    assert.ok(serverJson.title.length > 0 && serverJson.title.length <= 100)
+    assert.ok(serverJson.description.length > 0 && serverJson.description.length <= 100)
   })
 })
