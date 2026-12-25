@@ -14,6 +14,7 @@ on:
           - all
           - npm
           - pypi
+          - mcp-registry
 
 permissions: {}
 
@@ -75,3 +76,29 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: packages/sdk-python/dist/
+
+  publish-mcp-registry:
+    needs: [verify, publish-npm]
+    if: >-
+      !cancelled()
+      && needs.verify.result == 'success'
+      && ((github.event_name == 'push' && needs.publish-npm.result == 'success')
+      || (github.event_name == 'workflow_dispatch'
+      && ((inputs.target == 'all' && needs.publish-npm.result == 'success')
+      || inputs.target == 'mcp-registry')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MCP Publisher CLI
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz" | tar -xz mcp-publisher
+          chmod +x mcp-publisher
+      - name: Validate server.json
+        run: ./mcp-publisher validate server.json
+      - name: Authenticate to MCP Registry (GitHub OIDC)
+        run: ./mcp-publisher login github-oidc
+      - name: Publish to Official MCP Registry
+        run: ./mcp-publisher publish server.json
