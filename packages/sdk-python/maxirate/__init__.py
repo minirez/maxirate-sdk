@@ -3,4 +3,4 @@
 from .client import API_PREFIX, DEFAULT_BASE_URL, MaxiRateApiError, MaxiRateClient
 
 __all__ = ["MaxiRateClient", "MaxiRateApiError", "DEFAULT_BASE_URL", "API_PREFIX"]
-__version__ = "1.1.1"
+__version__ = "1.1.2"
