@@ -1,0 +1,24 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - maxirateApiKey
+    properties:
+      maxirateApiKey:
+        type: string
+        description: MaxiRate Hospitality Data API key (mr_live_...). Request a free 500-call/mo sandbox at https://maxirez.com/en/maxirate-api
+      maxirateBaseUrl:
+        type: string
+        default: https://api.maxirez.com
+        description: Optional MaxiRate API base URL
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', '@maxirez/maxirate-mcp'],
+      env: {
+        MAXIRATE_API_KEY: config.maxirateApiKey,
+        ...(config.maxirateBaseUrl ? { MAXIRATE_BASE_URL: config.maxirateBaseUrl } : {})
+      }
+    })

@@ -1,12 +1,34 @@
 {
   "name": "@maxirez/maxirate-mcp",
   "version": "1.1.0",
-  "description": "Zero-dependency stdio MCP server exposing the MaxiRate Hospitality Data API v1.1 to AI agents",
+  "description": "Zero-framework stdio MCP server exposing the MaxiRate Hospitality Data API v1.1 (194 EU tour operator & OTA channels) to AI agents",
   "type": "module",
   "bin": {
     "maxirate-mcp": "./bin/maxirate-mcp.mjs"
   },
-  "files": ["bin", "src"],
+  "exports": {
+    "./server": "./src/server.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "dependencies": {
+    "@maxirez/maxirate-sdk": "^1.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/minirez/maxirate-sdk.git",
+    "directory": "packages/mcp-server"
+  },
+  "homepage": "https://maxirez.com/en/maxirate-api",
+  "bugs": {
+    "url": "https://github.com/minirez/maxirate-sdk/issues"
+  },
   "engines": {
     "node": ">=18.0.0"
   },
@@ -14,6 +36,14 @@
     "start": "node bin/maxirate-mcp.mjs",
     "test": "node --test test/server.test.mjs"
   },
-  "keywords": ["maxirate", "mcp", "model-context-protocol", "travel-ai", "hotel-rates"],
+  "keywords": [
+    "maxirate",
+    "mcp",
+    "model-context-protocol",
+    "travel-ai",
+    "hotel-rates",
+    "tour-operator",
+    "parity"
+  ],
   "license": "MIT"
 }

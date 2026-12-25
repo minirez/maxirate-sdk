@@ -1,7 +1,7 @@
 {
   "name": "@maxirez/maxirate-sdk",
   "version": "1.1.0",
-  "description": "Zero-dependency TypeScript/JavaScript client for the MaxiRate Hospitality Data API v1.1",
+  "description": "Zero-dependency TypeScript/JavaScript client for the MaxiRate Hospitality Data API v1.1 (194 EU & global travel channels)",
   "type": "module",
   "main": "./src/client.mjs",
   "types": "./src/client.d.ts",
@@ -11,13 +11,36 @@
       "default": "./src/client.mjs"
     }
   },
-  "files": ["src"],
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/minirez/maxirate-sdk.git",
+    "directory": "packages/sdk-ts"
+  },
+  "homepage": "https://maxirez.com/en/maxirate-api",
+  "bugs": {
+    "url": "https://github.com/minirez/maxirate-sdk/issues"
+  },
   "engines": {
     "node": ">=18.0.0"
   },
   "scripts": {
     "test": "node --test test/client.test.mjs"
   },
-  "keywords": ["maxirate", "hospitality", "hotel-rates", "parity", "travel-api", "sdk"],
+  "keywords": [
+    "maxirate",
+    "hospitality",
+    "hotel-rates",
+    "parity",
+    "tour-operator",
+    "travel-api",
+    "sdk"
+  ],
   "license": "MIT"
 }

@@ -1,15 +1,25 @@
-# `@maxirez/maxirate-mcp`
+# @maxirez/maxirate-mcp
 
-Zero-dependency stdio MCP server exposing the **MaxiRate Hospitality Data API v1.1** to AI agents (Claude Desktop, Cursor, Antigravity, etc.).
+Thin stdio JSON-RPC 2.0 **Model Context Protocol (MCP)** server exposing the **MaxiRate Hospitality Data API v1.1** (**194 live European tour operator & OTA channels across 27+ source markets**) directly to Claude Desktop, Cursor, and autonomous travel AI agents.
 
-## Configuration
+## Tools Exposed
+
+| Tool | Description |
+| --- | --- |
+| `maxirate_search_properties` | Search the shared hotel catalog by name, city, area, stars, or external IDs (`giataId`, `expediaId`, `bookingSlug`, `googleEntityId`). |
+| `maxirate_live_rates` | Fetch cache-first and on-demand multi-channel hotel & flight-package rates with separate parity summaries, `posCountry`, and `deviceType`. |
+| `maxirate_list_destinations` | List active destination rate index areas. |
+| `maxirate_destination_index` | Retrieve destination ADR, stop-sale ratio, parity spread, and forward demand series. |
+| `maxirate_quota` | Check current monthly query quota usage and remaining balance. |
+
+## Claude Desktop / Cursor Configuration
 
 ```json
 {
   "mcpServers": {
     "maxirate": {
-      "command": "node",
-      "args": ["/path/to/maxirate-sdk/packages/mcp-server/bin/maxirate-mcp.mjs"],
+      "command": "npx",
+      "args": ["-y", "@maxirez/maxirate-mcp"],
       "env": {
         "MAXIRATE_API_KEY": "mr_live_your_key_here"
       }
@@ -18,10 +28,13 @@ Zero-dependency stdio MCP server exposing the **MaxiRate Hospitality Data API v1
 }
 ```
 
-## Tools
+## Links
 
-- `maxirate_search_properties` — search shared catalog by name, city, area, stars, or external IDs
-- `maxirate_live_rates` — cache-first + on-demand multi-channel rates with separate hotel vs package parity
-- `maxirate_list_destinations` — list active destination rate index areas
-- `maxirate_destination_index` — retrieve ADR, stop-sale ratio, parity spread, and 7-day demand pressure
-- `maxirate_quota` — check monthly API query quota state
+- Free Sandbox Key (500 calls/mo, no CC): https://maxirez.com/en/maxirate-api
+- German (DACH · 32 channels): https://maxirez.com/de/maxirate-api
+- Interactive Docs (Scalar): https://api.maxirez.com/api/v1/maxirate/docs
+- Source Code: https://github.com/minirez/maxirate-sdk
+
+## License
+
+MIT
