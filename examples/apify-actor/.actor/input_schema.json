@@ -6,7 +6,7 @@
     "apiKey": {
       "title": "MaxiRate API Key",
       "type": "string",
-      "description": "Your mr_live_... API key from https://maxirez.com/en/maxirate-api#sandbox",
+      "description": "Your mr_live_... API key from https://maxirate.io/api/#sandbox",
       "editor": "textfield",
       "isSecret": true
     },

@@ -8,7 +8,7 @@ startCommand:
     properties:
       maxirateApiKey:
         type: string
-        description: MaxiRate Hospitality Data API key (mr_live_...). Request a free 500-call/mo sandbox at https://maxirez.com/en/maxirate-api
+        description: MaxiRate Hospitality Data API key (mr_live_...). Request a free 500-call/mo sandbox at https://maxirate.io/api/#sandbox
       maxirateBaseUrl:
         type: string
         default: https://api.maxirez.com

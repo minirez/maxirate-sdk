@@ -47,7 +47,7 @@ export function formatBenchmarkMarkdown(report) {
     lines.push(`- **Widest Parity Spread:** ${widest.label} (${fmtNum(widest.avgParitySpreadPct, '%')})`)
   }
 
-  lines.push('', '---', 'Explore the live JSON API & request a free sandbox key: https://maxirez.com/en/maxirate-api', '')
+  lines.push('', '---', 'Explore the live JSON API & request a free sandbox key: https://maxirate.io/api/#sandbox', '')
   return lines.join('\n')
 }
 

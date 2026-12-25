@@ -1,10 +1,10 @@
 # Claude Desktop & Cursor — MaxiRate MCP Setup (3 Minutes)
 
-Connect Claude Desktop, Cursor, or any stdio MCP client to **194 live European tour operator & OTA channels** with zero scraping infrastructure.
+Connect Claude Desktop, Cursor, or any stdio MCP client to **200+ live European tour operator & OTA channels** with zero scraping infrastructure.
 
 ## 1. Get a Free Sandbox Key
 
-Request a free `mr_live_` key (500 monthly queries, no credit card): https://maxirez.com/en/maxirate-api
+Request a free `mr_live_` key (500 monthly queries, no credit card): https://maxirate.io/api/#sandbox
 
 ## 2. Add the Config
 

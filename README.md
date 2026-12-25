@@ -7,7 +7,7 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-0f766e)](https://api.maxirez.com/api/v1/maxirate/openapi.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Lightweight, zero-dependency open-source clients, **MCP server**, automation templates, and benchmark report generator for the **MaxiRate Hospitality Data API v1.1** — **194 live European tour operator & OTA channels across 27+ source countries** normalized into one JSON schema.
+Lightweight, zero-dependency open-source clients, **MCP server**, automation templates, and benchmark report generator for the **MaxiRate Hospitality Data API v1.1** — **200+ live European tour operator & OTA channels across 27+ source countries** normalized into one JSON schema.
 
 ```
 Your App / RMS / Bedbank / AI Agent / n8n / Apify
@@ -23,7 +23,7 @@ https://api.maxirez.com/api/v1/maxirate/*
 
 > **Thin clients only:** All anti-bot infrastructure, proxy management, parsing, and rate normalization run server-side on MaxiRate. Zero guest PII — GDPR-compliant public retail pricing data only.
 
-## European & Global Coverage (194 Live Channels)
+## European & Global Coverage (200+ Live Channels)
 
 | Region | Channels | Highlights |
 | --- | :---: | --- |
@@ -36,12 +36,16 @@ https://api.maxirez.com/api/v1/maxirate/*
 | **Benelux & France** | **12** | TUI NL/BE, Corendon NL/BE, Sunweb NL/BE/FR, Prijsvrij, D-reizen, Zoover, Promovacances, FRAM |
 | **Global B2C & TR OTAs** | **42** | Booking.com, Expedia (6), Agoda, Hotels.com, Google Hotels EU/TR, Trivago, HRS, Lastminute (4), Vio, ZenHotels/Ostrovok, Wego, Almosafer + Turkish OTAs |
 
-**Catalog scope:** 14,423 Turkey & Cyprus properties live today (1,068,109 channel listings, 170 areas mapped to GIATA/Booking/Expedia/Google/TripAdvisor IDs). Wave 1 expansion covers Spain, Greece & Egypt via the same 194 adapters; custom EU destinations available on Enterprise.
+*Table breakdown reflects the core 194-channel snapshot; the live API currently runs 200+ active channels (217 total across 27+ source markets).*
+
+**Catalog scope:** **37,554 properties across 5 countries** live today (**Turkey 14,230 · Spain 12,217 · Greece 9,478 · Egypt 1,432 · Cyprus 197**), mapped to GIATA/Booking/Expedia/Google/TripAdvisor IDs; custom EU destinations available on Enterprise.
 
 ## Quick Links
 
-- Developer Showcase & Free Sandbox (500 calls/mo, no CC): https://maxirez.com/en/maxirate-api
-- German (DACH · 32 channels): https://maxirez.com/de/maxirate-api
+- Website & Hotel Suite: https://maxirate.io
+- Data API, MCP & Free Sandbox (500 calls/mo, no CC): https://maxirate.io/api/
+- German (DACH · 32 channels): https://maxirate.io/de/api/
+- Live Destination Benchmarks: https://maxirate.io/benchmarks/
 - Interactive API Docs (Scalar): https://api.maxirez.com/api/v1/maxirate/docs
 - OpenAPI 3.1 JSON: https://api.maxirez.com/api/v1/maxirate/openapi.json
 - Postman Collection v2.1: https://api.maxirez.com/api/v1/maxirate/postman.json
@@ -114,7 +118,7 @@ print(rates["summary"]["hotel"], rates["summary"]["package"])
 ## Pricing
 
 - **Sandbox:** €0 / mo — 500 queries/mo, no credit card required
-- **Starter:** €199 / mo + VAT (15% off annual) — 25,000 queries/mo
+- **Starter:** €199 / mo + VAT — 25,000 queries/mo
 - **Growth:** €599 / mo + VAT — 100,000 queries/mo, priority queue, 90-day demand index, Email & Slack SLA
 - **Enterprise:** Custom — 500,000+ queries/mo, custom EU destinations & dedicated engineering SLA
 

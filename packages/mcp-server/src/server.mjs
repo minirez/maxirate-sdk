@@ -6,7 +6,7 @@
 export const MCP_PROTOCOL_VERSION = '2025-03-26'
 export const MCP_SERVER_INFO = Object.freeze({
   name: '@maxirez/maxirate-mcp',
-  version: '1.1.0'
+  version: '1.1.1'
 })
 
 export const MAXIRATE_MCP_TOOLS = Object.freeze([
