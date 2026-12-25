@@ -1,9 +1,9 @@
 # maxirate (Python SDK)
 
-Stdlib-only, zero-dependency Python 3.10+ client for the **MaxiRate Hospitality Data API v1.1** — normalized hotel rates, flight-inclusive tour operator packages, parity summaries, and destination ADR/stop-sale indices across **194 live channels in 27+ EU & CIS source markets**.
+Stdlib-only, zero-dependency Python 3.10+ client for the **MaxiRate Hospitality Data API v1.1** — normalized hotel rates, flight-inclusive tour operator packages, parity summaries, and destination ADR/stop-sale indices across **200+ live channels in 27+ EU & CIS source markets**.
 
-- Developer Portal & Free Sandbox (500 calls/mo, no CC): https://maxirez.com/en/maxirate-api
-- German (DACH · 32 channels): https://maxirez.com/de/maxirate-api
+- Developer Portal & Free Sandbox (500 calls/mo, no CC): https://maxirate.io/api/#sandbox
+- German (DACH · 32 channels): https://maxirate.io/de/api/
 - Interactive Docs (Scalar / OpenAPI 3.1): https://api.maxirez.com/api/v1/maxirate/docs
 
 ## Install

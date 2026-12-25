@@ -1,6 +1,6 @@
 # LangChain Travel AI Agent Example
 
-Ground your Python LangChain / LangGraph travel agent with live hotel & European tour operator package rates from **194 normalized channels** — zero hallucinations, zero scraping runtime.
+Ground your Python LangChain / LangGraph travel agent with live hotel & European tour operator package rates from **200+ normalized channels** — zero hallucinations, zero scraping runtime.
 
 ## Setup
 
@@ -12,4 +12,4 @@ python agent.py
 
 Wire `build_langchain_tools()` into any OpenAI, Anthropic, or Gemini tool-calling agent in LangChain or LangGraph.
 
-Free sandbox key (500 calls/mo, no CC): https://maxirez.com/en/maxirate-api
+Free sandbox key (500 calls/mo, no CC): https://maxirate.io/api/#sandbox

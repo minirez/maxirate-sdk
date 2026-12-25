@@ -1,6 +1,6 @@
 # @maxirez/maxirate-mcp
 
-Thin stdio JSON-RPC 2.0 **Model Context Protocol (MCP)** server exposing the **MaxiRate Hospitality Data API v1.1** (**194 live European tour operator & OTA channels across 27+ source markets**) directly to Claude Desktop, Cursor, and autonomous travel AI agents.
+Thin stdio JSON-RPC 2.0 **Model Context Protocol (MCP)** server exposing the **MaxiRate Hospitality Data API v1.1** (**200+ live European tour operator & OTA channels across 27+ source markets**, **37,554 properties across 5 Mediterranean & EU markets**) directly to Claude Desktop, Cursor, and autonomous travel AI agents.
 
 ## Tools Exposed
 
@@ -30,8 +30,8 @@ Thin stdio JSON-RPC 2.0 **Model Context Protocol (MCP)** server exposing the **M
 
 ## Links
 
-- Free Sandbox Key (500 calls/mo, no CC): https://maxirez.com/en/maxirate-api
-- German (DACH · 32 channels): https://maxirez.com/de/maxirate-api
+- Free Sandbox Key (500 calls/mo, no CC): https://maxirate.io/api/#sandbox
+- German (DACH · 32 channels): https://maxirate.io/de/api/
 - Interactive Docs (Scalar): https://api.maxirez.com/api/v1/maxirate/docs
 - Source Code: https://github.com/minirez/maxirate-sdk
 
