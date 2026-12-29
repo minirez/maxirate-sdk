@@ -60,6 +60,67 @@ describe('MaxiRateClient (TypeScript/JS SDK)', () => {
     assert.equal(calls[4].url, 'https://api.maxirez.com/api/v1/maxirate/quota')
   })
 
+  it('calls v2 DaaS endpoints (batches, history, package decomposition, Maxirez POS checkout)', async () => {
+    const calls = []
+    const fetchImpl = async (url, init) => {
+      calls.push({ url: String(url), init })
+      if (String(url).includes('/download')) {
+        return new Response('{"hotelId":"h1","minPrice":100}\n', {
+          status: 200,
+          headers: { 'Content-Type': 'application/x-ndjson' }
+        })
+      }
+      if (String(url).endsWith('/status')) {
+        return new Response(
+          JSON.stringify({ success: true, version: '2.0.0', status: 'operational' }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      }
+      return new Response(JSON.stringify({ success: true, data: { ok: true } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+    }
+
+    const client = new MaxiRateClient({ apiKey: 'demo_v2', fetchImpl })
+    const st = await client.getV2Status()
+    assert.equal(st.version, '2.0.0')
+    assert.equal(st.status, 'operational')
+    assert.equal(calls[0].url, 'https://api.maxirez.com/api/v2/maxirate/status')
+
+    await client.createBatch({ items: [{ hotelId: 'h1', checkIn: '2027-07-01' }], format: 'ndjson' })
+    assert.equal(calls[1].url, 'https://api.maxirez.com/api/v2/maxirate/batches')
+
+    await client.getBatch('mrb_123')
+    assert.equal(calls[2].url, 'https://api.maxirez.com/api/v2/maxirate/batches/mrb_123')
+
+    const ndjson = await client.downloadBatch('mrb_123', { format: 'ndjson' })
+    assert.equal(ndjson.trim(), '{"hotelId":"h1","minPrice":100}')
+    assert.equal(
+      calls[3].url,
+      'https://api.maxirez.com/api/v2/maxirate/batches/mrb_123/download?format=ndjson'
+    )
+
+    await client.getRateHistory({ hotelId: 'h1', days: 365 })
+    assert.equal(
+      calls[4].url,
+      'https://api.maxirez.com/api/v2/maxirate/rates/history?hotelId=h1&days=365'
+    )
+
+    await client.decomposePackage({
+      origin: 'FRA',
+      destination: 'AYT',
+      checkIn: '2027-07-01',
+      packageTotal: 2200,
+      flightPerPerson: 300
+    })
+    assert.equal(calls[5].url, 'https://api.maxirez.com/api/v2/maxirate/packages/decompose')
+
+    await client.createCheckout({ planTier: 'daas_starter', customerEmail: 'dev@rms.io' })
+    assert.equal(calls[6].url, 'https://api.maxirez.com/api/v2/maxirate/billing/checkout')
+    assert.equal(JSON.parse(calls[6].init.body).provider, 'maxirez_pos')
+  })
+
   it('throws MaxiRateApiError on 401 and 429 rate-limit envelopes', async () => {
     const client401 = new MaxiRateClient({
       apiKey: 'bad',

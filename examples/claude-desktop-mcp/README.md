@@ -15,6 +15,18 @@ Copy `claude_desktop_config.json` into:
 
 Replace `mr_live_your_key_here` with your key and restart Claude Desktop / Cursor.
 
+## Hosted Streamable-HTTP MCP (v2.0 — No Local Node Required)
+
+For cloud agents and serverless runtimes, send JSON-RPC 2.0 `POST` requests directly to:
+
+```text
+POST https://api.maxirate.io/api/v2/maxirate/mcp
+Authorization: Bearer mr_live_your_key_here
+Content-Type: application/json
+```
+
+Exposes `decompose_package`, `create_rate_batch`, and `get_rate_history` (730-day ClickHouse Tier-A archive).
+
 ## 3. Five Sample European Prompts
 
 1. **DACH parity check:** *"Find a 5-star resort in Belek and compare July 2027 7-night rates across Booking.com and German tour operators (POS `de`). Separate hotel-only vs package parity."*

@@ -5,6 +5,7 @@
 
 export const DEFAULT_BASE_URL = 'https://api.maxirez.com'
 export const API_PREFIX = '/api/v1/maxirate'
+export const API_V2_PREFIX = '/api/v2/maxirate'
 
 export class MaxiRateApiError extends Error {
   /**
@@ -37,7 +38,11 @@ function normalizeBaseUrl(rawBaseUrl) {
   if (!/^https?:\/\/[^/\s]+/i.test(base)) {
     throw new Error('MaxiRateClient baseUrl must start with http:// or https://')
   }
-  return base.endsWith(API_PREFIX) ? base.slice(0, -API_PREFIX.length) : base
+  return base.endsWith(API_PREFIX)
+    ? base.slice(0, -API_PREFIX.length)
+    : base.endsWith(API_V2_PREFIX)
+      ? base.slice(0, -API_V2_PREFIX.length)
+      : base
 }
 
 export class MaxiRateClient {
@@ -63,10 +68,10 @@ export class MaxiRateClient {
    * @param {string} path
    * @param {{ query?: Record<string, unknown>, body?: unknown }} [options]
    */
-  async request(method, path, { query, body } = {}) {
-    const url = `${this.baseUrl}${API_PREFIX}${path}${buildQueryString(query)}`
+  async request(method, path, { query, body, prefix = API_PREFIX, rawText = false } = {}) {
+    const url = `${this.baseUrl}${prefix}${path}${buildQueryString(query)}`
     const headers = {
-      Accept: 'application/json',
+      Accept: rawText ? '*/*' : 'application/json',
       Authorization: `Bearer ${this.apiKey}`
     }
     const init = {
@@ -80,6 +85,9 @@ export class MaxiRateClient {
     }
 
     const res = await this.fetchImpl(url, init)
+    if (rawText && res.ok) {
+      return res.text()
+    }
     let payload = null
     try {
       payload = await res.json()
@@ -108,7 +116,7 @@ export class MaxiRateClient {
           requestId: payload.requestId ?? null
         })
       }
-      return payload.data
+      return 'data' in payload ? payload.data : payload
     }
     return payload
   }
@@ -138,6 +146,55 @@ export class MaxiRateClient {
   /** GET /quota */
   getQuota() {
     return this.request('GET', '/quota')
+  }
+
+  /** Low-level helper targeting `/api/v2/maxirate/*` */
+  requestV2(method, path, options = {}) {
+    return this.request(method, path, { ...options, prefix: API_V2_PREFIX })
+  }
+
+  /** GET /api/v2/maxirate/status */
+  getV2Status() {
+    return this.requestV2('GET', '/status')
+  }
+
+  /** POST /api/v2/maxirate/batches */
+  createBatch(body) {
+    return this.requestV2('POST', '/batches', { body })
+  }
+
+  /** GET /api/v2/maxirate/batches/:batchId */
+  getBatch(batchId) {
+    const id = String(batchId || '').trim()
+    if (!id) throw new Error('batchId is required')
+    return this.requestV2('GET', `/batches/${encodeURIComponent(id)}`)
+  }
+
+  /** GET /api/v2/maxirate/batches/:batchId/download */
+  downloadBatch(batchId, params = {}) {
+    const id = String(batchId || '').trim()
+    if (!id) throw new Error('batchId is required')
+    return this.requestV2('GET', `/batches/${encodeURIComponent(id)}/download`, {
+      query: params,
+      rawText: true
+    })
+  }
+
+  /** GET /api/v2/maxirate/rates/history */
+  getRateHistory(params = {}) {
+    return this.requestV2('GET', '/rates/history', { query: params })
+  }
+
+  /** POST /api/v2/maxirate/packages/decompose */
+  decomposePackage(body) {
+    return this.requestV2('POST', '/packages/decompose', { body })
+  }
+
+  /** POST /api/v2/maxirate/billing/checkout (defaults to Maxirez virtual POS) */
+  createCheckout(body = {}) {
+    return this.requestV2('POST', '/billing/checkout', {
+      body: { ...body, provider: body?.provider || 'maxirez_pos' }
+    })
   }
 }
 

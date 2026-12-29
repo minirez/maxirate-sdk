@@ -6,7 +6,7 @@
 export const MCP_PROTOCOL_VERSION = '2025-03-26'
 export const MCP_SERVER_INFO = Object.freeze({
   name: '@maxirez/maxirate-mcp',
-  version: '1.1.3'
+  version: '2.0.0'
 })
 
 export const MAXIRATE_MCP_TOOLS = Object.freeze([
@@ -85,6 +85,54 @@ export const MAXIRATE_MCP_TOOLS = Object.freeze([
       type: 'object',
       properties: {}
     }
+  },
+  {
+    name: 'maxirate_create_batch',
+    description:
+      'Queue an asynchronous bulk rate batch (up to 5,000 property-date pairs) via Data API v2.',
+    inputSchema: {
+      type: 'object',
+      required: ['items'],
+      properties: {
+        items: { type: 'array', description: 'Array of { propertyId/hotelId, checkIn, nights }' },
+        format: { type: 'string', enum: ['ndjson', 'json', 'parquet_manifest'] },
+        webhookUrl: { type: 'string' },
+        includeTierB: { type: 'boolean', default: false }
+      }
+    }
+  },
+  {
+    name: 'maxirate_rate_history',
+    description:
+      'Query up to 730 days of ClickHouse historical rates for a partner hotel (Tier-A default).',
+    inputSchema: {
+      type: 'object',
+      required: ['hotelId'],
+      properties: {
+        hotelId: { type: 'string' },
+        checkIn: { type: 'string' },
+        days: { type: 'integer', minimum: 1, maximum: 730, default: 90 },
+        includeTierB: { type: 'boolean', default: false }
+      }
+    }
+  },
+  {
+    name: 'maxirate_decompose_package',
+    description:
+      'Decompose a flight-inclusive tour operator package into net hotel vs flight price.',
+    inputSchema: {
+      type: 'object',
+      required: ['origin', 'destination', 'checkIn', 'packageTotal'],
+      properties: {
+        origin: { type: 'string' },
+        destination: { type: 'string' },
+        checkIn: { type: 'string' },
+        nights: { type: 'integer', minimum: 1, maximum: 30, default: 7 },
+        packageTotal: { type: 'number' },
+        flightPerPerson: { type: 'number', default: 0 },
+        adults: { type: 'integer', minimum: 1, maximum: 8, default: 2 }
+      }
+    }
   }
 ])
 
@@ -157,6 +205,12 @@ export async function handleMcpMessage(msg, client) {
         data = await client.getDestinationIndex(areaSlug, query)
       } else if (toolName === 'maxirate_quota') {
         data = await client.getQuota()
+      } else if (toolName === 'maxirate_create_batch') {
+        data = await client.createBatch(args)
+      } else if (toolName === 'maxirate_rate_history') {
+        data = await client.getRateHistory(args)
+      } else if (toolName === 'maxirate_decompose_package') {
+        data = await client.decomposePackage(args)
       } else {
         return jsonRpcErr(id, -32602, `Unknown tool: ${toolName}`)
       }
