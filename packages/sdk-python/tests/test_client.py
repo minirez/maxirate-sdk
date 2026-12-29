@@ -83,6 +83,39 @@ class MaxiRateClientTest(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "RATE_LIMIT_EXCEEDED")
         self.assertEqual(ctx.exception.retry_after, 30)
 
+    def test_v2_daas_endpoints(self) -> None:
+        recorded: list[tuple[str, str, bytes | None]] = []
+
+        def fake_opener(req, timeout=25.0):
+            recorded.append((req.get_method(), req.full_url, req.data))
+            if "/download" in req.full_url:
+                class _Raw:
+                    status = 200
+                    def read(self):
+                        return b'{"hotelId":"h1"}\n'
+                    def __enter__(self): return self
+                    def __exit__(self, *_a): return False
+                return _Raw()
+            if req.full_url.endswith("/status"):
+                return _DummyResponse({"success": True, "version": "2.0.0", "status": "operational"})
+            return _DummyResponse({"success": True, "data": {"ok": True}})
+
+        client = MaxiRateClient("demo_v2", opener=fake_opener)
+        st = client.get_v2_status()
+        self.assertEqual(st["version"], "2.0.0")
+        self.assertEqual(st["status"], "operational")
+        client.create_batch(items=[{"hotelId": "h1", "checkIn": "2027-07-01"}])
+        client.get_batch("mrb_99")
+        raw = client.download_batch("mrb_99", fmt="ndjson")
+        client.get_rate_history(hotel_id="h1", days=365)
+        client.decompose_package(origin="FRA", destination="AYT", check_in="2027-07-01", package_total=2000)
+        client.create_checkout(plan_tier="daas_starter", customer_email="dev@rms.io")
+
+        self.assertEqual(recorded[0][1], "https://api.maxirez.com/api/v2/maxirate/status")
+        self.assertEqual(raw.strip(), '{"hotelId":"h1"}')
+        self.assertEqual(recorded[4][1], "https://api.maxirez.com/api/v2/maxirate/rates/history?hotelId=h1&days=365")
+        self.assertEqual(json.loads((recorded[6][2] or b"{}").decode("utf-8"))["provider"], "maxirez_pos")
+
 
 if __name__ == "__main__":
     unittest.main()

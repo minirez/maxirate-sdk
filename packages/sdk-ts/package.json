@@ -1,7 +1,7 @@
 {
   "name": "@maxirez/maxirate-sdk",
-  "version": "1.1.3",
-  "description": "Zero-dependency TypeScript/JavaScript client for the MaxiRate Hospitality Data API v1.1 (200+ EU & global travel channels)",
+  "version": "2.0.0",
+  "description": "Zero-dependency TypeScript/JavaScript client for the MaxiRate Hospitality Data API v1 & v2 (200+ EU & global travel channels)",
   "type": "module",
   "main": "./src/client.mjs",
   "types": "./src/client.d.ts",

@@ -208,6 +208,45 @@ export interface QuotaStatus {
   blocked: boolean
 }
 
+export declare const DEFAULT_BASE_URL: string
+export declare const API_PREFIX: string
+export declare const API_V2_PREFIX: string
+
+export interface MaxiRateBatchRequest {
+  items: Array<Record<string, unknown>>
+  format?: 'ndjson' | 'json' | 'parquet_manifest'
+  webhookUrl?: string
+  includeTierB?: boolean
+}
+
+export interface PackageDecomposeRequest {
+  origin: string
+  destination: string
+  checkIn: string
+  nights?: number
+  packageTotal: number
+  flightPerPerson?: number
+  adults?: number
+}
+
+export interface RateHistoryParams {
+  hotelId: string
+  checkIn?: string
+  days?: number
+  includeTierB?: boolean
+}
+
+export interface CheckoutRequest {
+  planTier: 'daas_starter' | 'daas_growth' | 'daas_enterprise'
+  customerEmail: string
+  customerName?: string
+  billingInterval?: 'monthly' | 'annual'
+  provider?: 'maxirez_pos' | 'stripe' | 'paddle'
+  createPaymentLink?: boolean
+  successUrl?: string
+  cancelUrl?: string
+}
+
 export declare class MaxiRateClient {
   readonly apiKey: string
   readonly baseUrl: string
@@ -216,7 +255,17 @@ export declare class MaxiRateClient {
   request<T = unknown>(
     method: string,
     path: string,
-    options?: { query?: Record<string, unknown>; body?: unknown }
+    options?: {
+      query?: Record<string, unknown>
+      body?: unknown
+      prefix?: string
+      rawText?: boolean
+    }
+  ): Promise<T>
+  requestV2<T = unknown>(
+    method: string,
+    path: string,
+    options?: { query?: Record<string, unknown>; body?: unknown; rawText?: boolean }
   ): Promise<T>
   searchProperties(params?: PropertySearchParams): Promise<PropertySearchResponse>
   getLiveRates(body: LiveRatesRequest): Promise<LiveRatesResponse>
@@ -226,6 +275,13 @@ export declare class MaxiRateClient {
     params?: DestinationIndexParams
   ): Promise<DestinationIndexResponse>
   getQuota(): Promise<QuotaStatus>
+  getV2Status(): Promise<Record<string, unknown>>
+  createBatch(body: MaxiRateBatchRequest): Promise<Record<string, unknown>>
+  getBatch(batchId: string): Promise<Record<string, unknown>>
+  downloadBatch(batchId: string, params?: { format?: string }): Promise<string>
+  getRateHistory(params: RateHistoryParams): Promise<Array<Record<string, unknown>>>
+  decomposePackage(body: PackageDecomposeRequest): Promise<Record<string, unknown>>
+  createCheckout(body: CheckoutRequest): Promise<Record<string, unknown>>
 }
 
 export default MaxiRateClient

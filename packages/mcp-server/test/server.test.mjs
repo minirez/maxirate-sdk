@@ -16,7 +16,10 @@ describe('@maxirez/maxirate-mcp stdio server', () => {
     getLiveRates: async args => ({ property: { propertyId: args.propertyId }, summary: { pricedChannels: 2 } }),
     listDestinations: async () => ({ items: [{ slug: 'antalya-belek' }] }),
     getDestinationIndex: async (slug, query) => ({ destination: { slug }, query }),
-    getQuota: async () => ({ used: 10, limit: 500 })
+    getQuota: async () => ({ used: 10, limit: 500 }),
+    createBatch: async args => ({ batchId: 'mrb_1', itemCount: args.items.length }),
+    getRateHistory: async args => [{ hotelId: args.hotelId, days: args.days || 90 }],
+    decomposePackage: async args => ({ netHotelTotal: args.packageTotal - 600 })
   }
 
   it('handles initialize, notifications, ping, and tools/list', async () => {
@@ -31,7 +34,7 @@ describe('@maxirez/maxirate-mcp stdio server', () => {
 
     const listRes = await handleMcpMessage({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, mockClient)
     assert.equal(listRes.result.tools.length, MAXIRATE_MCP_TOOLS.length)
-    assert.equal(listRes.result.tools.length, 5)
+    assert.equal(listRes.result.tools.length, 8)
   })
 
   it('executes tool calls and reports unknown tools cleanly', async () => {
@@ -60,6 +63,42 @@ describe('@maxirez/maxirate-mcp stdio server', () => {
       query: { nights: 7 }
     })
 
+    const v2Batch = await handleMcpMessage(
+      {
+        jsonrpc: '2.0',
+        id: 13,
+        method: 'tools/call',
+        params: { name: 'maxirate_create_batch', arguments: { items: [{ hotelId: 'h1' }] } }
+      },
+      mockClient
+    )
+    assert.equal(v2Batch.result.structuredContent.batchId, 'mrb_1')
+
+    const v2Hist = await handleMcpMessage(
+      {
+        jsonrpc: '2.0',
+        id: 14,
+        method: 'tools/call',
+        params: { name: 'maxirate_rate_history', arguments: { hotelId: 'h1', days: 365 } }
+      },
+      mockClient
+    )
+    assert.equal(v2Hist.result.structuredContent[0].days, 365)
+
+    const v2Decomp = await handleMcpMessage(
+      {
+        jsonrpc: '2.0',
+        id: 15,
+        method: 'tools/call',
+        params: {
+          name: 'maxirate_decompose_package',
+          arguments: { origin: 'FRA', destination: 'AYT', checkIn: '2027-07-01', packageTotal: 2000 }
+        }
+      },
+      mockClient
+    )
+    assert.equal(v2Decomp.result.structuredContent.netHotelTotal, 1400)
+
     const unknown = await handleMcpMessage(
       {
         jsonrpc: '2.0',
@@ -77,7 +116,7 @@ describe('@maxirez/maxirate-mcp stdio server', () => {
     assert.equal(initRes.result.serverInfo.name, '@maxirez/maxirate-mcp')
 
     const listRes = await handleMcpMessage({ jsonrpc: '2.0', id: 21, method: 'tools/list' }, null)
-    assert.equal(listRes.result.tools.length, 5)
+    assert.equal(listRes.result.tools.length, 8)
 
     const unknown = await handleMcpMessage(
       {
@@ -163,7 +202,7 @@ describe('@maxirez/maxirate-mcp stdio server', () => {
     assert.equal(responses[0].id, 1)
     assert.equal(responses[0].result.serverInfo.name, '@maxirez/maxirate-mcp')
     assert.equal(responses[1].id, 2)
-    assert.equal(responses[1].result.tools.length, 5)
+    assert.equal(responses[1].result.tools.length, 8)
   })
 
   it('keeps server.json aligned with package.json and runtime serverInfo', () => {

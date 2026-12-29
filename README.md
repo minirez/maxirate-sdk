@@ -7,7 +7,7 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-0f766e)](https://api.maxirez.com/api/v1/maxirate/openapi.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Lightweight, zero-dependency open-source clients, **MCP server**, automation templates, and benchmark report generator for the **MaxiRate Hospitality Data API v1.1** — **200+ live European tour operator & OTA channels across 27+ source countries** normalized into one JSON schema.
+Lightweight, zero-dependency open-source clients, **MCP server**, automation templates, and benchmark report generator for the **MaxiRate Hospitality Data API v1 & v2** — **200+ live European tour operator & OTA channels across 27+ source countries** normalized into one JSON schema.
 
 ```
 Your App / RMS / Bedbank / AI Agent / n8n / Apify
@@ -38,7 +38,7 @@ https://api.maxirez.com/api/v1/maxirate/*
 
 *Table breakdown reflects the core 194-channel snapshot; the live API currently runs 200+ active channels (217 total across 27+ source markets).*
 
-**Catalog scope:** **37,554 properties across 5 countries** live today (**Turkey 14,230 · Spain 12,217 · Greece 9,478 · Egypt 1,432 · Cyprus 197**), mapped to GIATA/Booking/Expedia/Google/TripAdvisor IDs; custom EU destinations available on Enterprise.
+**Catalog scope:** **67,000 properties across 10 countries** live today (**Italy 15,014 · Spain 14,772 · Türkiye 14,510 · Greece 12,974 · Portugal 2,841 · Egypt 2,275 · Austria 2,002 · Croatia 1,958 · Georgia 444 · Cyprus 210**), mapped to GIATA/Booking/Expedia/Google/TripAdvisor IDs; custom EU destinations available on Enterprise.
 
 ## Quick Links
 
@@ -57,7 +57,7 @@ https://api.maxirez.com/api/v1/maxirate/*
 | --- | --- |
 | `packages/sdk-ts` | `@maxirez/maxirate-sdk` — zero-dep ESM client + `.d.ts` types |
 | `packages/sdk-python` | `maxirate` — stdlib-only Python 3.10+ client |
-| `packages/mcp-server` | `@maxirez/maxirate-mcp` — stdio JSON-RPC 2.0 MCP server (5 tools) |
+| `packages/mcp-server` | `@maxirez/maxirate-mcp` — stdio JSON-RPC 2.0 MCP server (8 tools: v1 + v2 batches, 730d history, package decomposition) |
 | `examples/claude-desktop-mcp` | 3-minute Claude Desktop / Cursor MCP config + 5 European prompts |
 | `examples/langchain-travel-agent` | Python LangChain `StructuredTool` wrappers for live AI travel quotes |
 | `examples/n8n-parity-alert-workflow` | Importable n8n daily parity-spread & webhook alert workflow |
